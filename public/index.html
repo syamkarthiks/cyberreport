@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberReport — Phishing &amp; Suspicious Link / Email Detector</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">CyberReport</span>
+          <span class="brand-tag">Threat &amp; Phishing Intelligence</span>
+        </div>
+      </div>
+      <div class="audience-pill">Built for Students &amp; Companies</div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Detect Suspicious Links &amp; Phishing Emails</h1>
+      <p>
+        Verify unfamiliar scholarship, internship, login, or corporate links and sender emails
+        in seconds using live DNS, RDAP, SSL, and free public threat-intelligence APIs.
+      </p>
+    </section>
+
+    <section class="scanner-card">
+      <div class="mode-tabs" role="tablist" aria-label="Scanner mode">
+        <button
+          type="button"
+          id="tab-url"
+          class="mode-tab active"
+          role="tab"
+          aria-selected="true"
+          data-mode="url"
+        >
+          <span class="tab-icon">🔗</span>
+          <span>
+            <strong>Website / Link Scanner</strong>
+            <small>Check suspicious URLs, redirects &amp; SSL</small>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="tab-email"
+          class="mode-tab"
+          role="tab"
+          aria-selected="false"
+          data-mode="email"
+        >
+          <span class="tab-icon">✉️</span>
+          <span>
+            <strong>Email Analyzer</strong>
+            <small>Check sender spoofing, SPF/DMARC &amp; lures</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Website / URL Form -->
+      <form id="url-form" class="scan-form" autocomplete="off">
+        <label for="url-input" class="input-label">Enter Website URL</label>
+        <div class="input-row">
+          <input
+            id="url-input"
+            type="text"
+            placeholder="e.g., https://github.com or http://paypa1-verify.xyz/login"
+            required
+          />
+          <button type="submit" class="btn-primary" id="url-submit">
+            <span>Analyze Link</span>
+          </button>
+        </div>
+        <div class="sample-bar">
+          <span>Try sample:</span>
+          <button type="button" class="sample-chip" data-sample-url="https://github.com">Official Site (github.com)</button>
+          <button type="button" class="sample-chip" data-sample-url="http://micros0ft-login-verify.xyz/auth">Suspicious Lookalike</button>
+        </div>
+      </form>
+
+      <!-- Email Form -->
+      <form id="email-form" class="scan-form hidden" autocomplete="off">
+        <label for="email-input" class="input-label">Sender Email Address</label>
+        <div class="input-row">
+          <input
+            id="email-input"
+            type="email"
+            placeholder="e.g., hr@company.com or scholarship-award@mailinator.com"
+            required
+          />
+          <button type="submit" class="btn-primary" id="email-submit">
+            <span>Analyze Email</span>
+          </button>
+        </div>
+
+        <label for="email-content" class="input-label secondary-label">
+          Email Subject / Message Body <span class="optional-tag">(Optional — detects phishing lures &amp; embedded links)</span>
+        </label>
+        <textarea
+          id="email-content"
+          rows="3"
+          placeholder="Paste suspicious email text here (e.g., Urgent: Verify your student account within 24 hours...)"
+        ></textarea>
+
+        <div class="sample-bar">
+          <span>Try sample:</span>
+          <button
+            type="button"
+            class="sample-chip"
+            data-sample-email="security@github.com"
+            data-sample-content=""
+          >Corporate Domain</button>
+          <button
+            type="button"
+            class="sample-chip"
+            data-sample-email="awards@mailinator.com"
+            data-sample-content="URGENT: Your student scholarship award is pending. Click here to verify your account and pay a small processing fee at http://student-portal-claim.xyz/verify"
+          >Fake Scholarship Phish</button>
+        </div>
+      </form>
+
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+      <div id="loading-state" class="loading-state hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong>Running live security checks...</strong>
+          <p>Querying DNS, RDAP domain registry, SSL/TLS, and free threat-intelligence APIs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="results-section hidden" aria-live="polite">
+      <div class="result-header-card" id="verdict-card">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="50" />
+            <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="gauge-value">
+            <span id="score-number">0</span>
+            <small>/ 100</small>
+          </div>
+        </div>
+
+        <div class="verdict-info">
+          <div class="verdict-top">
+            <span class="verdict-badge" id="verdict-badge">Safe</span>
+            <span class="target-pill" id="target-display"></span>
+          </div>
+          <h2 id="verdict-title">Analysis Complete</h2>
+          <p id="verdict-summary"></p>
+          <div class="result-actions">
+            <button type="button" class="btn-secondary" id="copy-report-btn">Copy Summary Report</button>
+            <button type="button" class="btn-secondary" id="download-json-btn">Download JSON</button>
+            <button type="button" class="btn-whatsapp" id="wa-toggle-btn">Get Info in WhatsApp</button>
+          </div>
+
+          <form id="wa-form" class="wa-form hidden" autocomplete="off">
+            <div class="wa-fields">
+              <input id="wa-name" type="text" placeholder="Your Name" maxlength="60" required />
+              <input id="wa-number" type="tel" placeholder="WhatsApp Number (e.g., 919876543210)" required />
+              <button type="submit" class="btn-whatsapp" id="wa-send-btn">Send Report</button>
+            </div>
+            <div id="wa-status" class="wa-status hidden" role="status"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="intel-grid" id="intel-grid"></div>
+
+      <div class="panel" id="domain-details-panel">
+        <h3>Domain, Hosting &amp; Link Intelligence</h3>
+        <div class="details-grid" id="details-grid"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>Detailed Security Findings</h3>
+          <ul class="findings-list" id="findings-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h3>Recommended Actions</h3>
+          <ul class="rec-list" id="rec-list"></ul>
+
+          <h3 class="sources-heading">Free APIs &amp; Checks Used</h3>
+          <div class="sources-list" id="sources-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Scans -->
+    <section id="history-section" class="history-section hidden">
+      <div class="history-header">
+        <h3>Recent Scans</h3>
+        <button type="button" class="btn-link" id="clear-history-btn">Clear</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>
+      CyberReport combines structural heuristics with 10+ free public intelligence sources
+      (urlscan.io, AlienVault OTX, PhishStats, Shodan InternetDB, ip-api, Wayback Machine, Google DNS, RDAP, URLhaus, crt.sh, Disify, EVA).
+      Always verify sensitive requests through official channels.
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

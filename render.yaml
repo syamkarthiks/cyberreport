@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: cyberreport
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev || true
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Optional API keys for extra threat feeds (not required):
+      # - key: VIRUSTOTAL_API_KEY
+      #   sync: false
+      # - key: GOOGLE_SAFE_BROWSING_API_KEY
+      #   sync: false
+      # Optional Raganork-MD WhatsApp report integration:
+      # - key: RAGANORK_API_URL
+      #   sync: false
+      # - key: CYBERSCAN_API_KEY
+      #   sync: false

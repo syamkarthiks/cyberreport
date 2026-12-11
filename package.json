@@ -1,0 +1,14 @@
+{
+  "name": "cyberreport",
+  "version": "1.0.0",
+  "description": "CyberReport - Phishing & Suspicious Link/Email Detector for Students and Companies",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
