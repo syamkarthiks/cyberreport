@@ -378,11 +378,33 @@ waToggleBtn.addEventListener('click', () => {
   waStatus.classList.add('hidden');
 });
 
+function normalizeIndianNumber(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 10) {
+    digits = '91' + digits;
+  }
+  if (!/^91[6-9]\d{9}$/.test(digits)) {
+    return null;
+  }
+  return digits;
+}
+
 waForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!lastReport) return;
 
   waStatus.classList.remove('hidden', 'ok', 'err');
+
+  const formattedNumber = normalizeIndianNumber(waNumberInput.value);
+  if (!formattedNumber) {
+    waStatus.classList.add('err');
+    waStatus.textContent = '❌ Please enter a valid 10-digit Indian mobile number.';
+    return;
+  }
+
   waStatus.textContent = 'Sending report to WhatsApp...';
   waSendBtn.disabled = true;
 
@@ -392,7 +414,7 @@ waForm.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: waNameInput.value,
-        whatsappNumber: waNumberInput.value,
+        whatsappNumber: formattedNumber,
         report: lastReport,
       }),
     });
